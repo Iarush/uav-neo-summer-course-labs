@@ -2,7 +2,7 @@
 MIT BWSI Autonomous Drone Racing Course - UAV Neo
 GNU General Public License v3.0
 
-Week 2/3 Lab — Step 1: Grayscale Thresholding
+Week 2/3 Lab — Step 1: Grayscale Thresholding  (SOLUTION)
 Grayscale + binary threshold of the live downward camera feed.
 """
 
@@ -40,16 +40,15 @@ def update(drone):
     if _done:
         return True
     drone.flight.stop()   # hover in place
-    ##################################
-    #### START PUT CODE HERE #########
-
-    # Grab the downward image (drone.camera.get_downward_image()), convert it to
-    # grayscale, and threshold at THRESHOLD_VALUE to make a binary mask. Report the
-    # fraction of white pixels. Advance _timer and finish (_done) once it reaches
-    # HOVER_TIME. See the README (Key terms) for thresholding.
-
-    ###### END PUT CODE HERE #########
-    ##################################
+    _timer += drone.get_delta_time()
+    image = drone.camera.get_downward_image()              # 480x640x3 BGR
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    _, binary = cv2.threshold(gray, THRESHOLD_VALUE, 255, cv2.THRESH_BINARY)
+    white_frac = np.count_nonzero(binary) / binary.size
+    if _timer >= HOVER_TIME:
+        print(f"[Step 1] Threshold @ {THRESHOLD_VALUE}: "
+              f"{white_frac * 100:.1f}% of pixels are white")
+        _done = True
     return _done
 
 
