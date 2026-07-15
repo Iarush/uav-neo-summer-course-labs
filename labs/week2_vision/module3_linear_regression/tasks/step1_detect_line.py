@@ -6,6 +6,7 @@ Week 2/3 Lab — Step 1: Detect the Bright Edge Pixels
 Find the glowing gate-edge pixels in the downward camera.
 """
 
+from datetime import time
 import drone_core
 import drone_utils as uav_utils
 import cv2
@@ -49,6 +50,16 @@ def update(drone):
 
     ###### END PUT CODE HERE #########
     ##################################
+    
+    _timer += drone.get_delta_time()
+    
+    image = drone.camera.get_downward_image()
+    mask = neo_lab.bright_mask(image, V_MIN)
+    count = np.sum(mask)
+
+    if _timer > HOVER_TIME:
+        print(f"Bright Pixel count{count}")
+        _done = True
     return _done
 
 

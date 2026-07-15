@@ -6,6 +6,9 @@ Week 2/3 Lab — Step 2: Fit a Line (Least Squares)
 Fit y = m*x + b to the bright edge pixels with linear regression.
 """
 
+from IPython.core import getipython
+from IPython.core import getipython
+from numpy import matrix
 import drone_core
 import drone_utils as uav_utils
 import cv2
@@ -35,7 +38,12 @@ def fit_line(points):
     np.argwhere, so column = x and row = y. See the README (Key terms) for the fit."""
     ##################################
     #### START PUT CODE HERE #########
-    m, b = 0.0, 0.0
+    x = points[:,0]
+    y = points[:,1]
+    print(f"Length-x:{len(x)}")
+    print(len(y))
+
+    m, b = np.polyfit(x,y,1)
     ###### END PUT CODE HERE #########
     ##################################
     return m, b
@@ -58,6 +66,20 @@ def update(drone):
     # pixel. If there are fewer than MIN_PIXELS, there is not enough edge to fit -> return
     # False. Otherwise call fit_line() and print m, b. Advance _timer and finish at
     # HOVER_TIME.
+    _timer += drone.get_delta_time()
+    
+    image = drone.camera.get_downward_image()
+    mask = neo_lab.bright_mask(image, V_MIN)
+
+    points = np.argwhere(mask)
+    if _timer > HOVER_TIME:
+        _done = True
+    if np.size(mask) < MIN_PIXELS:
+        return False
+    
+    else:
+        print(fit_line(points))
+        _done = True
 
     ###### END PUT CODE HERE #########
     ##################################
