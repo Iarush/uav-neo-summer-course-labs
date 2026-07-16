@@ -6,6 +6,7 @@ Week 2/3 Lab — Step 3: Follow the Edge
 Steer the drone to keep the bright edge centered while flying forward.
 """
 
+from logging import error
 import drone_core
 import drone_utils as uav_utils
 import cv2
@@ -28,10 +29,26 @@ FORWARD_PITCH = 0.18     # constant forward speed
 MAX_ROLL      = 0.25     # strafe authority for centering
 FOLLOW_TIME   = 12.0     # seconds to follow before landing
 IMAGE_CENTER  = 320      # 640-wide image -> center column
+ROLL_GAIN = 0.004
 
 # -- Module-level state -----------------------------------------------------
 _timer = 0.0
 _done  = False
+
+def fit_line(points):
+    """Least-squares fit of y = m*x + b. points is the (row, col) array from
+    np.argwhere, so column = x and row = y. See the README (Key terms) for the fit."""
+    ##################################
+    #### START PUT CODE HERE #########
+    y = points[:,0]
+    x = points[:,1]
+    print(f"Length-x:{len(x)}")
+    print(len(y))
+
+    m, b = np.polyfit(x,y,1)
+    ###### END PUT CODE HERE #########
+    ##################################
+    return np.mean(x), m, b
 
 def reset():
     global _timer, _done
@@ -58,9 +75,31 @@ def update(drone):
     # right of center means roll right to chase it. If you see too few bright pixels,
     # hold position rather than steering on noise -- but keep the timer running every
     # frame and finish after FOLLOW_TIME regardless, so losing the edge never hangs.
+    _timer += drone.get_delta_time()
+    
+    image = drone.camera.get_downward_image()
+    mask = neo_lab.bright_mask(image, V_MIN)
 
-    ###### END PUT CODE HERE #########
-    ##################################
+    points = np.argwhere(mask)
+    
+    if np.size(mask) < MIN_PIXELS:
+        return False
+
+    else:
+        drone_center = fit_line(points)
+        print(f"drone center:{drone_center[0]}")
+        error = 320 - drone_center[0]
+        print(f"error:{error}")
+
+        roll = ROLL_GAIN * error
+        print(f"roll:{roll}")
+
+        clamped_roll = uav_utils.clamp(roll, -MAX_ROLL, MAX_ROLL)
+        print(f"clamp roll:{clamped_roll}")
+        drone.flight.send_pcmd(FORWARD_PITCH, clamped_roll, 0, 0)
+  
+    if _timer > FOLLOW_TIME:
+        _done = True
     return _done
 
 
