@@ -30,6 +30,7 @@ MAX_ROLL      = 0.25     # strafe authority for centering
 FOLLOW_TIME   = 12.0     # seconds to follow before landing
 IMAGE_CENTER  = 320      # 640-wide image -> center column
 ROLL_GAIN = 0.004
+YAW_GAIN = 0.004
 
 # -- Module-level state -----------------------------------------------------
 _timer = 0.0
@@ -97,7 +98,9 @@ def update(drone):
         clamped_roll = uav_utils.clamp(roll, -MAX_ROLL, MAX_ROLL)
         print(f"clamp roll:{clamped_roll}")
         drone.flight.send_pcmd(FORWARD_PITCH, clamped_roll, 0, 0)
-  
+
+        heading_error = drone_center[1]
+
     if _timer > FOLLOW_TIME:
         _done = True
     return _done
