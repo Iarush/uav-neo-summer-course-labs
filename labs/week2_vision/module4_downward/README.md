@@ -68,7 +68,7 @@ The drone arms, climbs, finds the gate frame below it, then nudges itself until 
 - Step 1 prints a contour count of at least 1 when a gate is below.
 - Step 2 prints a center `(row, col)` and an area in the hundreds-to-thousands.
 - Step 3 moves until the gate center sits within `CENTER_TOL` pixels of the image center `(240, 320)`, holds for `HOLD_TIME`, then lands.
-
+   
 ## If it doesn't work
 
 | Symptom | Fix |

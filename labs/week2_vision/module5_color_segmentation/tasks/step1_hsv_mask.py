@@ -50,8 +50,18 @@ def update(drone):
     # Report the fraction of masked pixels. Advance _timer and finish at HOVER_TIME.
     # See the README (Key terms) for HSV masking.
 
-    ###### END PUT CODE HERE #########
-    ##################################
+    image = drone.camera.get_color_image() 
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    masked = cv2.inRange(hsv, LOWER, UPPER)
+    
+    frac = np.count_nonzero(masked) / masked.size
+
+
+    _timer += drone.get_delta_time()
+
+    if _timer > HOVER_TIME:
+        print(f"Fraction of masked:{frac}")
+        _done = True
     return _done
 
 

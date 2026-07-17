@@ -42,16 +42,31 @@ def update(drone):
     if _done:
         return True
     drone.flight.stop()   # hover in place
-    ##################################
-    #### START PUT CODE HERE #########
-
+    
     # The long glowing boundary lines are also cyan, so use neo_lab.largest_cyan_gate(
     # image, MIN_AREA), which keeps only square-ish (gate-shaped) contours; it returns None
     # when there is no gate -> return False. Otherwise find the contour's bounding box and
     # print it. Advance _timer and finish at HOVER_TIME.
 
-    ###### END PUT CODE HERE #########
-    ##################################
+    image = drone.camera.get_color_image() 
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    masked = cv2.inRange(hsv, LOWER, UPPER)
+    
+    frac = np.count_nonzero(masked) / masked.size
+
+    
+    
+    _timer += drone.get_delta_time()
+
+    gate = neo_lab.largest_cyan_gate(image, MIN_AREA)
+    if gate is None:
+        return False
+    else:
+        print(cv2.boundingRect(image))
+
+    if _timer > HOVER_TIME:
+        print(f"Fraction of masked:{frac}")
+        _done = True
     return _done
 
 

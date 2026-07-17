@@ -4,7 +4,7 @@ GNU General Public License v3.0
 
 Week 2/3 Lab — Step 2: Largest Gate
 Locate the largest glowing gate frame and report its center and area.
-"""
+"""  
 
 import drone_core
 import drone_utils as uav_utils
@@ -41,6 +41,7 @@ def update(drone):
     if _done:
         return True
     drone.flight.stop()   # hover in place
+    _timer += drone.get_delta_time()
     ##################################
     #### START PUT CODE HERE #########
 
@@ -48,9 +49,21 @@ def update(drone):
     # MIN_AREA); if it returns None nothing is bright enough yet -> return False. Otherwise
     # report its center and area (see uav_utils for contour helpers). Advance _timer and
     # finish at HOVER_TIME.
+    image = drone.camera.get_downward_image()
+    bright = neo_lab.largest_bright_contour(image, V_MIN, MIN_AREA)
+    
+    if bright is None:
+        print("Bright none")
+        return False
 
-    ###### END PUT CODE HERE #########
-    ##################################
+    center = uav_utils.get_contour_center(bright)
+    area = uav_utils.get_contour_area(bright)
+
+
+        
+    if _timer > HOVER_TIME:
+        print(f"Center:{center} and Area:{area}")
+        _done = True
     return _done
 
 

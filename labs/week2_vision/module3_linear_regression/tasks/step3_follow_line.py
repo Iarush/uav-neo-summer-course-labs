@@ -25,9 +25,9 @@ import neo_lab
 # -- Constants --------------------------------------------------------------
 V_MIN         = 200
 MIN_PIXELS    = 200
-FORWARD_PITCH = 0.18     # constant forward speed
+FORWARD_PITCH = 0.1     # constant forward speed
 MAX_ROLL      = 0.25     # strafe authority for centering
-FOLLOW_TIME   = 12.0     # seconds to follow before landing
+FOLLOW_TIME   = 60     # seconds to follow before landing
 IMAGE_CENTER  = 320      # 640-wide image -> center column
 ROLL_GAIN = 0.004
 YAW_GAIN = 0.004
@@ -46,7 +46,7 @@ def fit_line(points):
     print(f"Length-x:{len(x)}")
     print(len(y))
 
-    m, b = np.polyfit(x,y,1)
+    m, b = np.polyfit(y,x,1)
     ###### END PUT CODE HERE #########
     ##################################
     return np.mean(x), m, b
@@ -95,7 +95,7 @@ def update(drone):
         roll = ROLL_GAIN * error
         print(f"roll:{roll}")
 
-        clamped_roll = uav_utils.clamp(roll, -MAX_ROLL, MAX_ROLL)
+        clamped_roll = uav_utils.clamp(-roll, -MAX_ROLL, MAX_ROLL)
         print(f"clamp roll:{clamped_roll}")
         drone.flight.send_pcmd(FORWARD_PITCH, clamped_roll, 0, 0)
 

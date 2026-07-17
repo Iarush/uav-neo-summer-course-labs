@@ -29,10 +29,12 @@ CENTER_TOL = 60      # pixels considered 'centered'
 HOLD_TIME = 2.0      # seconds to stay centered before done
 ROW_CENTER = 240
 COL_CENTER = 320
+GAIN = 0.004
 
 # -- Module-level state -----------------------------------------------------
-_hold = 0.0
+
 _done = False
+_timer = 0.0
 
 def reset():
     global _hold, _done
@@ -41,7 +43,7 @@ def reset():
 
 
 def update(drone):
-    global _hold, _done
+    global _hold, _done, _timer
     if _done:
         return True
     ##################################
@@ -60,8 +62,33 @@ def update(drone):
     # pick a sign, watch which way it runs, and flip it if it diverges. With no gate
     # in view, hold position and reset your centered timer.
 
-    ###### END PUT CODE HERE #########
-    ##################################
+    
+
+
+    image = drone.camera.get_downward_image()
+    bright = neo_lab.largest_bright_contour(image, V_MIN, MIN_AREA)
+    
+    if bright is None:
+        print("Bright none")
+        _timer = 0.0
+        return False
+
+    center = uav_utils.get_contour_center(bright)
+    area = uav_utils.get_contour_area(bright)
+
+    error_p = ROW_CENTER - center[0]
+    error_r = COL_CENTER - center[1]
+
+    p_controller = uav_utils.clamp(GAIN * error_p, -MAX_TILT, MAX_TILT)
+    r_controller = uav_utils.clamp(-GAIN * error_r, -MAX_TILT, MAX_TILT)
+    drone.flight.send_pcmd(p_controller,r_controller,0,0)
+
+    if error_p and error_r == 0:
+        print("centered")
+        _timer += drone.get_delta_time()
+        if _timer > HOLD_TIME:
+            _done = True
+
     return _done
 
 
