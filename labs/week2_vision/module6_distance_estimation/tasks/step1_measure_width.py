@@ -41,16 +41,23 @@ def update(drone):
     if _done:
         return True
     drone.flight.stop()   # hover in place
-    ##################################
-    #### START PUT CODE HERE #########
 
     # The bounding box width (in pixels) is how wide the gate appears. Use
     # neo_lab.largest_cyan_gate(image, MIN_AREA) (None when no gate -> return False), take
     # the contour's bounding-box width, and print it. Advance _timer and finish at
     # HOVER_TIME.
 
-    ###### END PUT CODE HERE #########
-    ##################################
+    _timer += drone.get_delta_time()
+    image = drone.camera.get_color_image() 
+    gate = neo_lab.largest_cyan_gate(image, MIN_AREA)
+    if gate is None:
+        return False
+    
+    
+    box = cv2.boundingRect(gate)
+
+    if _timer > HOVER_TIME:
+        print(box[2])
     return _done
 
 

@@ -28,10 +28,18 @@ MAX_YAW    = 0.3        # yaw authority for centering
 APPROACH_PITCH = 0.2    # forward speed once centered
 CENTER_TOL = 90         # px error to count as centered
 SEARCH_YAW = 0.2        # spin slowly when no gate is seen
-TARGET_WIDTH = 170      # gate this wide (px) => close enough
+TARGET_WIDTH = 300      # gate this wide (px) => close enough
+GAIN = 0.0004
+
+LOWER = neo_lab.CYAN_LOWER    # [80, 40, 150]
+UPPER = neo_lab.CYAN_UPPER
+
+HOVER_TIME = 30.0
+
 
 # -- Module-level state -----------------------------------------------------
 _done = False
+_timer = 0.0
 
 def reset():
     global _done
@@ -39,7 +47,7 @@ def reset():
 
 
 def update(drone):
-    global _done
+    global _done, _timer
     if _done:
         return True
     ##################################
@@ -47,7 +55,37 @@ def update(drone):
 
     # GOAL: spin until a cyan gate is found, yaw to center it, then fly forward until
     # it fills the view (bounding-box width >= TARGET_WIDTH).
-    #
+    
+    _timer += drone.get_delta_time()
+
+    image = drone.camera.get_color_image() 
+
+    gate = neo_lab.largest_cyan_gate(image, MIN_AREA)
+
+    
+    if gate is None:
+        drone.flight.send_pcmd(0,0,SEARCH_YAW,0)
+        return False
+    
+    
+    box = cv2.boundingRect(gate)
+
+    drone.flight.send_pcmd(0,0,0,0)
+    box_ctr = box[0]+box[2]/2
+    error = (box_ctr - COL_CENTER)/COL_CENTER
+    gain =  error* GAIN
+    center_yaw = uav_utils.clamp(gain, -MAX_YAW, MAX_YAW)
+    drone.flight.send_pcmd(0,0,center_yaw,0)
+    print(box)
+    if box[2] >= TARGET_WIDTH:
+        drone.flight.stop()
+        print(f"[Step 3] Reached the gate (width={box[2]}px)")
+        _done = True
+    if error <= CENTER_TOL:
+        drone.flight.send_pcmd(APPROACH_PITCH,0,0,0)
+
+
+
     # Tools: drone.camera.get_color_image(); neo_lab.largest_cyan_gate(image, MIN_AREA);
     #        cv2.boundingRect(contour) -> (x, y, w, h); uav_utils.clamp(...);
     #        drone.flight.send_pcmd(pitch, roll, yaw, throttle).
@@ -57,9 +95,10 @@ def update(drone):
     # roughly centered (within CENTER_TOL) so you turn toward it before chasing. The box
     # grows as you approach; stop when w reaches TARGET_WIDTH.
 
-    ###### END PUT CODE HERE #########
-    ##################################
+
+    
     return _done
+    
 
 
 if __name__ == "__main__":

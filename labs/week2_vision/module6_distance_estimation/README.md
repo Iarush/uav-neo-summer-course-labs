@@ -3,7 +3,7 @@
 Use a gate's apparent size to estimate how far away it is, then approach it. This
 connects the pinhole math from Module 1 to live flight: a known real-world width
 projects to a pixel width that shrinks with distance, so distance is recoverable.
-
+  
 ## What you'll learn
 
 - **Inverting perspective projection** — recovering distance from how big something looks.

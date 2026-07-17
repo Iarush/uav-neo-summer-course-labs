@@ -1,6 +1,6 @@
 # Week 2 · Module 5 — Color Segmentation (Seek a Gate)
 
-Segment the cyan gates from the blue background, then search for, center, and approach one.
+Segment the cyan gates from the blue background, then search for, center, and approach one.  
 
 ## What you'll learn
 

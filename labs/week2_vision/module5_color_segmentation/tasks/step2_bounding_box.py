@@ -62,7 +62,7 @@ def update(drone):
     if gate is None:
         return False
     else:
-        print(cv2.boundingRect(image))
+        print(cv2.boundingRect(masked))
 
     if _timer > HOVER_TIME:
         print(f"Fraction of masked:{frac}")

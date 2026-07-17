@@ -10,7 +10,7 @@ import drone_core
 import drone_utils as uav_utils
 import cv2
 import numpy as np
-
+  
 # -- Course setup: makes the shared `neo_lab` helper importable.
 #    You don't need to read or change this block. --
 import os as _os, sys as _sys
@@ -53,7 +53,7 @@ def update(drone):
     yaw = uav_utils.clamp(err * MAX_YAW, -MAX_YAW, MAX_YAW)
     pitch = APPROACH_PITCH if abs(gate_col - COL_CENTER) < CENTER_TOL else 0.0
     drone.flight.send_pcmd(pitch, 0, yaw, 0)
-    if w >= TARGET_WIDTH:
+    if box[2] >= TARGET_WIDTH:
         drone.flight.stop()
         print(f"[Step 3] Reached the gate (width={w}px)")
         _done = True
