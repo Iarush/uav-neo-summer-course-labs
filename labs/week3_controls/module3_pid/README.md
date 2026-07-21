@@ -103,7 +103,7 @@ six degrees of freedom.
 drone open_sim                          # launch the sim once
 drone sim course/week3_controls/module3_pid/main.py            # all steps, your code
 drone sim course/week3_controls/module3_pid/main_solution.py   # reference flight
-```
+```  
 
 Press **Enter** in the simulator window to start.
 

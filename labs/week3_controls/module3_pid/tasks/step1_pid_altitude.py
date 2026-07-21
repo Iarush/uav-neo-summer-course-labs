@@ -7,6 +7,7 @@ Hold a target height with a full PID controller (P + I + D).
 Heights are measured above the ground sampled at launch.
 """
 
+import numpy as np
 import drone_core
 import drone_utils as uav_utils
 
@@ -35,12 +36,13 @@ _err_int = 0.0
 _prev_err = 0.0
 _hold = 0.0
 _done = False
+_timer = 0.0
 
 def pid_control(err, err_int, err_dot, kp, ki, kd):
     """Return the PID controller output from the three gain terms (see README, Key terms)."""
     ##################################
     #### START PUT CODE HERE #########
-    output = 0.0
+    output = (err*kp)+(err_int*ki)+(err_dot*kd)
     ###### END PUT CODE HERE #########
     ##################################
     return output
@@ -54,7 +56,7 @@ def reset():
 
 
 def update(drone):
-    global _err_int, _prev_err, _hold, _done
+    global _err_int, _prev_err, _hold, _done, KP, KI, KD
     if _done:
         return True
     ##################################
@@ -66,6 +68,24 @@ def update(drone):
     # +/-THROTTLE_LIMIT. Finish (set _done) once the height stays within TOL for
     # HOLD_TIME. See the README (Key terms) for the PID law and anti-windup.
 
+    dt = drone.get_delta_time()
+
+    err = TARGET_HEIGHT - neo_lab.height(drone)
+    err_dot = (err - _prev_err) / dt if dt > 0 else 0.0
+
+    _prev_err = err
+    _err_int += err * dt
+    err_int = uav_utils.clamp(_err_int, -INT_CLAMP, INT_CLAMP)
+    
+    drone.flight.send_pcmd(0,0,0,pid_control(err, err_int, err_dot, KP, KI, KD))
+
+    if abs(err) < TOL:
+        _hold += drone.get_delta_time()
+ 
+    if _hold >= HOLD_TIME:
+        print(f"[Step 2] Reached setpoint {TARGET_HEIGHT}m (height {neo_lab.height(drone):.2f}m)")
+        _hold = 0.0
+        _done = True
     ###### END PUT CODE HERE #########
     ##################################
     return _done

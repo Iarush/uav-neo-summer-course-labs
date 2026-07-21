@@ -26,7 +26,7 @@ import neo_lab
 V_MIN = 200
 MIN_AREA = 500
 COL_CENTER = 320
-KP = 0.35
+KP = 0.2
 KI = 0.0
 KD = 0.2
 MAX_YAW = 0.25
@@ -35,6 +35,7 @@ CENTER_TOL = 0.15    # normalized error considered centered
 HOLD_TIME = 1.0
 
 # -- Module-level state -----------------------------------------------------
+err = 0.0
 _err_int = 0.0
 _prev_err = 0.0
 _target_col = None
@@ -45,7 +46,7 @@ def pid_control(err, err_int, err_dot, kp, ki, kd):
     """Return the PID controller output from the three gain terms (see README, Key terms)."""
     ##################################
     #### START PUT CODE HERE #########
-    output = 0.0
+    output = (err*kp)+(err_int*ki)+(err_dot*kd)
     ###### END PUT CODE HERE #########
     ##################################
     return output
@@ -60,7 +61,7 @@ def reset():
 
 
 def update(drone):
-    global _err_int, _prev_err, _target_col, _hold, _done
+    global _err_int, _prev_err, _target_col, _hold, _done, err
     if _done:
         return True
     ##################################
@@ -78,8 +79,39 @@ def update(drone):
     # normalized error, PID it to a yaw command clamped to MAX_YAW, and sweep at SEARCH_YAW
     # when no gate is in view. See the README (Key terms) and Week 2 for finding gates.
 
-    ###### END PUT CODE HERE #########
-    ##################################
+    dt = drone.get_delta_time()
+    image = drone.camera.get_color_image() 
+    gate = neo_lab.largest_cyan_gate(image, MIN_AREA)
+    if gate is None:
+        drone.flight.send_pcmd(0,0,SEARCH_YAW,0)
+        return False
+    
+    
+    box = cv2.boundingRect(gate)
+
+    drone.flight.send_pcmd(0,0,0,0)
+    box_ctr = box[0]+box[2]/2
+    err = (box_ctr - COL_CENTER)/COL_CENTER
+    _err_int += err* dt
+   
+    err_dot = (err - _prev_err) / dt if dt > 0 else 0.0
+
+    _prev_err = err
+    
+    yaw_gain = pid_control(err, _err_int, err_dot, KP, KI, KD)
+    center_yaw = uav_utils.clamp(yaw_gain, -MAX_YAW, MAX_YAW)
+    drone.flight.send_pcmd(0,0,center_yaw,0)
+    
+
+    if err < CENTER_TOL:
+        print("centered")
+        _hold += drone.get_delta_time()
+
+        if _hold > HOLD_TIME:
+            drone.flight.stop()
+            print(f"[Step 3] Centered the gate with {err} error")
+            _done = True
+
     return _done
 
 

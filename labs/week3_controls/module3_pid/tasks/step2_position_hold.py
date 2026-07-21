@@ -7,6 +7,7 @@ Integrate forward velocity into position and PID to a target distance,
 while a proportional term keeps altitude.
 """
 
+import numpy as np
 import drone_core
 import drone_utils as uav_utils
 
@@ -22,16 +23,16 @@ import neo_lab
 
 # -- Constants --------------------------------------------------------------
 TARGET_DIST = 4.0    # meters forward
-TARGET_HEIGHT = 3.0  # hold launch height
-KP = 0.15
-KI = 0.0
+TARGET_HEIGHT = 5.0 # hold launch height
+KP = 0.2
+KI = 0.00
 KD = 0.5    # strong velocity damping to avoid overshoot
 PITCH_LIMIT = 0.25
 ALT_KP = 0.12
 THROTTLE_LIMIT = 0.5
 MIN_TRAVEL = 5.0   # fly at least this long before checking 'arrived'
-SETTLE_SPEED = 0.25  # must slow below this to count as arrived
-HOLD_TIME = 1.5
+SETTLE_SPEED = 0.2  # must slow below this to count as arrived
+HOLD_TIME = 5
 
 # -- Module-level state -----------------------------------------------------
 _pos = 0.0
@@ -45,10 +46,10 @@ def pid_control(err, err_int, err_dot, kp, ki, kd):
     """Return the PID controller output from the three gain terms (see README, Key terms)."""
     ##################################
     #### START PUT CODE HERE #########
-    output = 0.0
+    output = (err*kp)+(err_int*ki)+(err_dot*kd)
     ###### END PUT CODE HERE #########
     ##################################
-    return output
+    return output 
 
 def reset():
     global _pos, _err_int, _prev_err, _t, _hold, _done
@@ -74,6 +75,39 @@ def update(drone):
     # only after MIN_TRAVEL, once speed drops below SETTLE_SPEED for HOLD_TIME. See the
     # README (Key terms) for dead reckoning and the PID law.
 
+    dt = drone.get_delta_time()
+    vel_array = drone.physics.get_linear_velocity()
+    x_vel = vel_array[2]
+
+    _pos += x_vel * dt
+
+    print(_pos)
+
+    err = TARGET_DIST - _pos
+    err_dot = (err - _prev_err) / dt if dt > 0 else 0.0
+
+    _prev_err = err
+
+    _err_int += err * dt
+
+    err_int = uav_utils.clamp(_err_int,-PITCH_LIMIT,PITCH_LIMIT)
+
+    _t += dt
+
+    h_err = TARGET_HEIGHT - neo_lab.height(drone)
+    throttle = h_err * ALT_KP
+
+    pitch = uav_utils.clamp(pid_control(err, _err_int, err_dot, KP, KI, KD), -PITCH_LIMIT, PITCH_LIMIT)
+
+    drone.flight.send_pcmd(pitch,0,0,throttle)
+    if _t > MIN_TRAVEL: 
+        if abs(x_vel) < SETTLE_SPEED:
+            _hold += drone.get_delta_time()
+            
+        if _hold >= HOLD_TIME:
+            print(f"arrived at {_pos} while shooting for {TARGET_DIST} while mainting a height of: {neo_lab.height(drone)} from target height of{TARGET_HEIGHT}")
+            _hold = 0.0
+            _done = True
     ###### END PUT CODE HERE #########
     ##################################
     return _done
@@ -97,3 +131,4 @@ if __name__ == "__main__":
 
     _drone.set_start_update(start, _update)
     _drone.go()
+ 
