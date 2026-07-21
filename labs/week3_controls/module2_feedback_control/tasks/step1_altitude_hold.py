@@ -49,9 +49,24 @@ def update(drone):
     # vertical-velocity command; clamp it to +/-THROTTLE_LIMIT. Finish (set _done) once
     # the height stays within TOL for HOLD_TIME. See the README (Proportional Control).
 
+    height = neo_lab.height(drone)
+    error = TARGET_HEIGHT - height
+
+    clamped = uav_utils.clamp(error*KP, -THROTTLE_LIMIT, THROTTLE_LIMIT)
+
+    drone.flight.send_pcmd(0, 0, 0, clamped)
+
+    if abs(error) < TOL:
+        print('Tolerance reached')
+        _hold += drone.get_delta_time()
+        if _hold >= HOLD_TIME:
+            drone.flight.stop()
+            print(f"[Step 1] Held {TARGET_HEIGHT}m (final {height:.2f}m)")
+            _done = True
+    return _done
+
     ###### END PUT CODE HERE #########
     ##################################
-    return _done
 
 
 if __name__ == "__main__":

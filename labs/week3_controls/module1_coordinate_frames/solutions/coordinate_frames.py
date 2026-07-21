@@ -5,7 +5,7 @@ GNU General Public License v3.0
 This is a CONCEPT lab — it does not need the simulator.
 Run it directly:
     python3 coordinate_frames.py
-It prints PASS/FAIL for each part's self-check.
+It prints PASS/FAIL for each part's self-check.  
 """
 
 import numpy as np

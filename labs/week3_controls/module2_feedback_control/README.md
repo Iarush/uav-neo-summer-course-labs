@@ -2,7 +2,7 @@
 
 Your first closed-loop controller: proportional control. Warm up on a 1-D math model, then hold the real drone at a target height.
 
-## What you'll learn
+## What you'll learn 
 
 - **The proportional law** — a command proportional to the error, `command = Kp · error`.
 - **Steady-state error** — why a P-only controller settles a little short of the target.

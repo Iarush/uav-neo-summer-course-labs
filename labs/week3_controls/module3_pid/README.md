@@ -6,7 +6,7 @@ In Module 2 you held altitude with a proportional controller and watched it sett
 little short of the target — a permanent gap that never closed. This module fixes that
 gap and adds damping, so the drone reaches a setpoint quickly *and* sits on it exactly.
 The same three-term controller (PID) is the workhorse behind nearly every altitude,
-position, and heading loop on a real drone.
+position, and heading loop on a real drone. 
 
 ## What you'll learn
 
