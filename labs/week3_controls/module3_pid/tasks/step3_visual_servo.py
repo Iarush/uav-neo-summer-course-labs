@@ -24,11 +24,11 @@ import neo_lab
 
 # -- Constants --------------------------------------------------------------
 V_MIN = 200
-MIN_AREA = 500
+MIN_AREA = 2000
 COL_CENTER = 320
-KP = 0.2
+KP = 0.5
 KI = 0.0
-KD = 0.2
+KD = 0.005
 MAX_YAW = 0.25
 SEARCH_YAW = 0.2
 CENTER_TOL = 0.15    # normalized error considered centered
