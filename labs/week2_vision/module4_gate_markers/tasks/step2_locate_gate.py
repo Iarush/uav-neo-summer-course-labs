@@ -52,18 +52,8 @@ def update(drone):
     # Send a small forward pitch (SEARCH_PITCH) each frame until detect_gate returns a
     # Gate; then stop, print its center and span, and finish.
 
-    image = drone.camera.get_color_image() 
-    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-    masked = cv2.inRange(hsv, LOWER, UPPER)
-    
-    frac = np.count_nonzero(masked) / masked.size
-
-
-    _timer += drone.get_delta_time()
-
-    if _timer > HOVER_TIME:
-        print(f"Fraction of masked:{frac}")
-        _done = True
+    ###### END PUT CODE HERE #########
+    ##################################
     return _done
 
 

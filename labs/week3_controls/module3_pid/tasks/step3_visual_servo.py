@@ -81,16 +81,14 @@ def update(drone):
 
     dt = drone.get_delta_time()
     image = drone.camera.get_color_image() 
-    gate = neo_lab.largest_cyan_gate(image, MIN_AREA)
+    gate = neo_lab.detect_gate(image)  # gate located from its ArUco corner tags
     if gate is None:
         drone.flight.send_pcmd(0,0,SEARCH_YAW,0)
         return False
     
     
-    box = cv2.boundingRect(gate)
-
     drone.flight.send_pcmd(0,0,0,0)
-    box_ctr = box[0]+box[2]/2
+    box_ctr = gate.cx
     err = (box_ctr - COL_CENTER)/COL_CENTER
     _err_int += err* dt
    
