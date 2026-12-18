@@ -140,7 +140,10 @@ def world_position(drone):
 REAL_MAX_SPEED = 0.5     # m/s mapped to a full normalized command; MUST match mux.yaml max_speed
 _SIM_VEL_KP = 0.3        # sim inner loop: tilt per (m/s) of horizontal velocity error
 _SIM_VZ_MPS = 12.0       # sim throttle scale: ~12 m/s of vertical velocity per unit throttle
-_SIM_TILT_LIMIT = 0.5   # keep tilt gentle: the sim's attitude response is fast and high-authority
+_SIM_TILT_LIMIT = 0.75  # max tilt command (0.75 x 35 deg x MaxSpeed 0.5 = ~13.1 deg, under the sim's
+                        # 15 deg send_pcmd clamp). The real-flight-physics sim gets horizontal
+                        # acceleration only from tilt (g*tan(tilt)); the week 4 orbit (2 m radius,
+                        # 6 s lap) needs ~2.2 m/s^2 = ~12.6 deg, which 0.5 (8.75 deg) could not give.
 _SIM_THROTTLE_LIMIT = 0.5
 
 
